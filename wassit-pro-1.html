@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Wassit Pro</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --teal: #0d9488;
+    --teal-dark: #0a7a71;
+    --teal-light: #e6f7f6;
+    --teal-mid: #cceeec;
+    --red: #e53e3e;
+    --red-light: #fff5f5;
+    --gold: #d97706;
+    --gold-light: #fffbeb;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --bg: #f0f4f4;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #1a202c;
+    --text2: #64748b;
+    --text3: #94a3b8;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+    --radius: 14px;
+    --radius-sm: 9px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: block; }
+
+  /* ── GATE ── */
+  #gateScreen {
+    background: linear-gradient(160deg, #0d9488 0%, #0a7a71 50%, #065f5a 100%);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; padding: 30px; text-align: center;
+  }
+  #gateScreen.active { display: flex; }
+  .gate-logo { font-size: 64px; margin-bottom: 16px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3)); }
+  .gate-title { color: white; font-size: 28px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; }
+  .gate-subtitle { color: rgba(255,255,255,0.75); font-size: 14px; margin-bottom: 40px; }
+  .gate-box {
+    background: white; border-radius: 20px; padding: 28px 24px;
+    width: 100%; max-width: 360px; box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  }
+  .gate-box h3 { color: var(--text); font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .gate-box p { color: var(--text2); font-size: 13px; margin-bottom: 20px; }
+  .gate-input {
+    width: 100%; padding: 14px 16px; border: 2px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 16px; font-family: inherit;
+    text-align: center; letter-spacing: 2px; transition: border-color 0.2s;
+    direction: ltr;
+  }
+  .gate-input:focus { outline: none; border-color: var(--teal); }
+  .gate-btn {
+    width: 100%; margin-top: 14px; padding: 15px;
+    background: var(--teal); color: white; border: none;
+    border-radius: var(--radius-sm); font-size: 16px; font-weight: 700;
+    font-family: inherit; cursor: pointer; transition: background 0.2s;
+  }
+  .gate-btn:active { background: var(--teal-dark); }
+  .gate-error { color: var(--red); font-size: 13px; margin-top: 10px; display: none; }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--teal);
+    padding: 16px 18px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 500;
+    box-shadow: 0 2px 12px rgba(13,148,136,0.25);
+  }
+  .header-brand { display: flex; align-items: center; gap: 10px; }
+  .header-brand-icon { font-size: 26px; }
+  .header-brand-text { color: white; }
+  .header-brand-text strong { display: block; font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+  .header-brand-text span { font-size: 11px; color: rgba(255,255,255,0.75); }
+  .header-back {
+    background: rgba(255,255,255,0.2); border: none; color: white;
+    width: 38px; height: 38px; border-radius: 50%; font-size: 18px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(10px); transition: background 0.2s;
+  }
+  .header-back:active { background: rgba(255,255,255,0.35); }
+
+  /* ── HOME PAGE ── */
+  .home-hero {
+    background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+    padding: 24px 18px 36px;
+    text-align: center;
+  }
+  .home-hero h2 { color: white; font-size: 15px; font-weight: 600; opacity: 0.85; margin-bottom: 4px; }
+  .home-hero h1 { color: white; font-size: 22px; font-weight: 800; }
+
+  .stats-row {
+    display: flex; gap: 10px; padding: 0 16px;
+    margin-top: -22px; margin-bottom: 20px;
+  }
+  .stat-pill {
+    flex: 1; background: white; border-radius: 12px; padding: 14px 10px;
+    text-align: center; box-shadow: var(--shadow-lg);
+  }
+  .stat-pill .num { font-size: 22px; font-weight: 800; color: var(--teal); }
+  .stat-pill .lbl { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .categories { padding: 0 16px 100px; }
+  .section-title {
+    font-size: 13px; font-weight: 700; color: var(--text2); text-transform: uppercase;
+    letter-spacing: 0.8px; margin-bottom: 12px;
+  }
+
+  .cat-card {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 18px 16px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: var(--shadow); cursor: pointer;
+    border: 2px solid transparent; transition: border-color 0.2s, transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cat-card:active { transform: scale(0.98); }
+  .cat-card.sell { border-color: var(--red); }
+  .cat-card.rent { border-color: var(--teal); }
+  .cat-card.cars { border-color: var(--gold); }
+  .cat-card.goods { border-color: var(--blue); }
+
+  .cat-icon-wrap {
+    width: 52px; height: 52px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0;
+  }
+  .sell .cat-icon-wrap { background: var(--red-light); }
+  .rent .cat-icon-wrap { background: var(--teal-light); }
+  .cars .cat-icon-wrap { background: var(--gold-light); }
+  .goods .cat-icon-wrap { background: var(--blue-light); }
+
+  .cat-info { flex: 1; }
+  .cat-info h3 { font-size: 16px; font-weight: 700; margin-bottom: 3px; }
+  .cat-info p { font-size: 12px; color: var(--text2); }
+  .cat-badge {
+    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+  }
+  .sell .cat-badge { background: var(--red-light); color: var(--red); }
+  .rent .cat-badge { background: var(--teal-light); color: var(--teal); }
+  .cars .cat-badge { background: var(--gold-light); color: var(--gold); }
+  .goods .cat-badge { background: var(--blue-light); color: var(--blue); }
+  .cat-arrow { color: var(--text3); font-size: 18px; }
+
+  /* ── SUB CATEGORY PAGE ── */
+  .sub-page { background: var(--bg); min-height: 100vh; }
+  .sub-tabs {
+    display: flex; gap: 8px; padding: 14px 16px; background: var(--surface);
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    border-bottom: 1px solid var(--border); position: sticky; top: 60px; z-index: 400;
+  }
+  .sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-tab {
+    flex-shrink: 0; padding: 8px 16px; border-radius: 20px;
+    border: 2px solid var(--border); background: white;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: all 0.2s; white-space: nowrap;
+    color: var(--text);
+  }
+  .sub-tab.active { background: var(--teal); border-color: var(--teal); color: white; }
+
+  .sub-content { padding: 16px 16px 100px; }
+
+  /* ── LISTING CARD ── */
+  .listing-card {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 14px 15px; margin-bottom: 10px;
+    box-shadow: var(--shadow); position: relative;
+    transition: transform 0.15s;
+  }
+  .listing-card:active { transform: scale(0.99); }
+  .listing-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .listing-title { font-size: 15px; font-weight: 700; flex: 1; padding-left: 8px; }
+  .listing-badge {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .badge-sell { background: var(--red-light); color: var(--red); }
+  .badge-rent { background: var(--teal-light); color: var(--teal); }
+  .badge-cars { background: var(--gold-light); color: var(--gold); }
+  .badge-goods { background: var(--blue-light); color: var(--blue); }
+
+  .listing-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .meta-tag {
+    background: var(--bg); color: var(--text2);
+    font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 500;
+  }
+  .listing-price { font-size: 17px; font-weight: 800; color: var(--teal); margin-bottom: 6px; }
+  .listing-location { font-size: 12px; color: var(--text2); }
+  .listing-desc { font-size: 13px; color: var(--text2); margin-top: 8px; line-height: 1.5; }
+  .listing-phone {
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 6px;
+  }
+  .listing-phone a { color: var(--teal); font-weight: 600; text-decoration: none; direction: ltr; }
+  .admin-actions { display: flex; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .comments-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .comments-title { font-size: 12px; font-weight: 700; color: var(--text2); margin-bottom: 10px; letter-spacing: 0.4px; text-transform: uppercase; }
+  .comment-item { background: var(--bg); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; position: relative; }
+  .comment-name { font-size: 12px; font-weight: 700; color: var(--teal); margin-bottom: 3px; }
+  .comment-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .comment-time { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .comment-input-row { display: flex; gap: 8px; margin-top: 10px; }
+  .comment-input { flex: 1; padding: 10px 12px; border: 2px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; background: var(--bg); }
+  .comment-input:focus { outline: none; border-color: var(--teal); background: white; }
+  .comment-send { padding: 10px 14px; background: var(--teal); color: white; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .comment-del { position: absolute; top: 8px; left: 8px; background: none; border: none; color: var(--text3); font-size: 14px; cursor: pointer; padding: 2px; }
+  .btn-edit, .btn-delete {
+    flex: 1; padding: 8px; border: none; border-radius: 8px;
+    font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .btn-edit { background: var(--teal-light); color: var(--teal); }
+  .btn-delete { background: var(--red-light); color: var(--red); }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text3); }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── FAB ── */
+  .fab {
+    position: fixed; bottom: 24px; left: 20px;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    color: white; font-size: 28px; border: none; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(13,148,136,0.45); z-index: 800;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s;
+  }
+  .fab:active { transform: scale(0.9); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55); z-index: 900;
+    justify-content: flex-end; align-items: flex-end;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-sheet {
+    background: white; border-radius: 22px 22px 0 0;
+    width: 100%; max-height: 92vh; overflow-y: auto;
+    padding: 12px 20px 40px; animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 40px; height: 4px; background: #ddd; border-radius: 2px; margin: 0 auto 18px; }
+  .modal-title { font-size: 19px; font-weight: 800; color: var(--teal); margin-bottom: 18px; }
+  .form-row { margin-bottom: 14px; }
+  .form-row label { display: block; font-size: 12px; font-weight: 700; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; padding: 13px 14px; border: 2px solid var(--border);
+    border-radius: 10px; font-size: 15px; font-family: inherit;
+    background: var(--bg); transition: border-color 0.2s; resize: none;
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+    outline: none; border-color: var(--teal); background: white;
+  }
+  .modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+  .btn-save {
+    flex: 2; padding: 15px; background: var(--teal); color: white; border: none;
+    border-radius: 11px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .btn-cancel2 {
+    flex: 1; padding: 15px; background: var(--bg); color: var(--text2); border: none;
+    border-radius: 11px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+
+  /* ── ADMIN LOGIN ── */
+  #adminBtn {
+    position: fixed; bottom: 24px; right: 20px;
+    background: rgba(0,0,0,0.08); border: none; border-radius: 20px;
+    padding: 8px 14px; font-size: 12px; color: var(--text2);
+    cursor: pointer; z-index: 800; font-family: inherit;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+    background: var(--text); color: white; padding: 12px 20px;
+    border-radius: 20px; font-size: 14px; font-weight: 600;
+    z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  @supports (padding: max(0px)) {
+    .fab { bottom: max(24px, calc(14px + env(safe-area-inset-bottom))); }
+    #adminBtn { bottom: max(24px, calc(14px + env(safe-area-inset-bottom))); }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HOME SCREEN -->
+<div id="homeScreen" class="screen active">
+  <div class="header">
+    <div class="header-brand" id="logoTap" onclick="handleLogoTap()">
+      <div class="header-brand-icon">🏡</div>
+      <div class="header-brand-text">
+        <strong>Wassit Pro</strong>
+        <span>كتالوج العقارات</span>
+      </div>
+    </div>
+    <span id="headerUser" style="color:rgba(255,255,255,0.8);font-size:13px;"></span>
+  </div>
+
+  <div class="home-hero">
+    <h2>مرحباً بك في</h2>
+    <h1>كتالوج Wassit Pro</h1>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-pill"><div class="num" id="statTotal">0</div><div class="lbl">إجمالي الإعلانات</div></div>
+    <div class="stat-pill"><div class="num" id="statSell">0</div><div class="lbl">للبيع</div></div>
+    <div class="stat-pill"><div class="num" id="statRent">0</div><div class="lbl">للكراء</div></div>
+  </div>
+
+  <div class="categories">
+    <div class="section-title">اختر الفئة</div>
+
+    <div class="cat-card sell" onclick="openCategory('sell')">
+      <div class="cat-icon-wrap">🏠</div>
+      <div class="cat-info">
+        <h3>عقارات للبيع</h3>
+        <p>شقق · سكن أرضي · أراضي</p>
+      </div>
+      <span class="cat-badge" id="badge-sell">0</span>
+      <span class="cat-arrow">‹</span>
+    </div>
+
+    <div class="cat-card rent" onclick="openCategory('rent')">
+      <div class="cat-icon-wrap">🔑</div>
+      <div class="cat-info">
+        <h3>عقارات للكراء</h3>
+        <p>شقق · محلات · سكن أرضي</p>
+      </div>
+      <span class="cat-badge" id="badge-rent">0</span>
+      <span class="cat-arrow">‹</span>
+    </div>
+
+    <div class="cat-card cars" onclick="openCategory('cars')">
+      <div class="cat-icon-wrap">🚗</div>
+      <div class="cat-info">
+        <h3>سيارات للبيع</h3>
+        <p>جميع الماركات والموديلات</p>
+      </div>
+      <span class="cat-badge" id="badge-cars">0</span>
+      <span class="cat-arrow">‹</span>
+    </div>
+
+    <div class="cat-card goods" onclick="openCategory('goods')">
+      <div class="cat-icon-wrap">📦</div>
+      <div class="cat-info">
+        <h3>أغراض للبيع</h3>
+        <p>إلكترونيات · أثاث · ملابس وغيرها</p>
+      </div>
+      <span class="cat-badge" id="badge-goods">0</span>
+      <span class="cat-arrow">‹</span>
+    </div>
+  </div>
+</div>
+
+<!-- SUB CATEGORY SCREEN -->
+<div id="subScreen" class="screen sub-page">
+  <div class="header">
+    <button class="header-back" onclick="goHome()">›</button>
+    <div class="header-brand">
+      <div class="header-brand-text">
+        <strong id="subTitle">عقارات للبيع</strong>
+        <span id="subCount">0 إعلان</span>
+      </div>
+    </div>
+    <div style="width:38px;"></div>
+  </div>
+  <div class="sub-tabs" id="subTabs"></div>
+  <div class="sub-content" id="subContent"></div>
+</div>
+
+<!-- FAB (admin only) -->
+<button class="fab" id="fabBtn" style="display:none;" onclick="openAddModal()">+</button>
+
+<!-- Admin hint -->
+<button id="adminBtn" onclick="promptAdmin()">🔐 إدارة</button>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitleText">➕ إضافة إعلان جديد</div>
+
+    <div class="form-row">
+      <label>الفئة الرئيسية</label>
+      <select id="fCategory" onchange="updateSubOptions()">
+        <option value="sell">عقارات للبيع</option>
+        <option value="rent">عقارات للكراء</option>
+        <option value="cars">سيارات للبيع</option>
+        <option value="goods">أغراض للبيع</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>النوع الفرعي</label>
+      <select id="fSub" onchange="updateThirdOptions()"></select>
+    </div>
+
+    <div class="form-row" id="fThirdRow" style="display:none;">
+      <label id="fThirdLabel">التصنيف</label>
+      <select id="fThird"></select>
+    </div>
+
+    <div class="form-row" id="fContractRow" style="display:none;">
+      <label>نوع العقد</label>
+      <select id="fContract">
+        <option value="مفتاح">مفتاح</option>
+        <option value="عقد">عقد</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <label>عنوان الإعلان</label>
+      <input type="text" id="fTitle" placeholder="مثال: شقة F3 في وسط المدينة">
+    </div>
+
+    <div class="form-row">
+      <label>الموقع / الحي</label>
+      <input type="text" id="fLocation" placeholder="مثال: باب الزوار، الجزائر العاصمة">
+    </div>
+
+    <div class="form-row">
+      <label>السعر</label>
+      <input type="text" id="fPrice" placeholder="مثال: 8,500,000 دج">
+    </div>
+
+    <div class="form-row">
+      <label>رقم التواصل</label>
+      <input type="tel" id="fPhone" placeholder="05xxxxxxxx" dir="ltr">
+    </div>
+
+    <div class="form-row">
+      <label>وصف الإعلان (اختياري)</label>
+      <textarea id="fDesc" rows="3" placeholder="تفاصيل إضافية عن العقار..."></textarea>
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn-cancel2" onclick="closeModal()">إلغاء</button>
+      <button class="btn-save" onclick="saveListing()">💾 حفظ الإعلان</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────
+const ADMIN_PASS = "wassit2024"; // ← غير هذه الكلمة السرية
+let isAdmin = false;
+let listings = JSON.parse(localStorage.getItem('wlst') || '[]');
+let editingId = null;
+let currentCat = 'sell';
+let currentSub = null;
+let visitorPhone = '';
+
+// ─── CATEGORY CONFIG ─────────────────────────────────
+const cats = {
+  sell: {
+    label: 'عقارات للبيع',
+    badge: 'badge-sell',
+    subs: [
+      {
+        key: 'appt', label: 'عمارات',
+        thirds: { label: 'نوع الشقة', options: ['F1','F2','F3','F4','F5+'] },
+        hasContract: true
+      },
+      {
+        key: 'ground', label: 'سكن أرضي',
+        thirds: { label: 'النوع', options: ['سكن عقد','فوضوي'] }
+      },
+      {
+        key: 'land', label: 'أرض للبيع',
+        thirds: { label: 'النوع', options: ['ملك','امتياز'] }
+      }
+    ]
+  },
+  rent: {
+    label: 'عقارات للكراء',
+    badge: 'badge-rent',
+    subs: [
+      {
+        key: 'appt', label: 'عمارات',
+        thirds: { label: 'نوع الشقة', options: ['F2','F3','F4','F5+'] }
+      },
+      { key: 'shop', label: 'محلات للكراء' },
+      { key: 'ground', label: 'سكن أرضي' }
+    ]
+  },
+  cars: {
+    label: 'سيارات للبيع',
+    badge: 'badge-cars',
+    subs: [
+      { key: 'all', label: 'الكل' }
+    ]
+  },
+  goods: {
+    label: 'أغراض للبيع',
+    badge: 'badge-goods',
+    subs: [
+      { key: 'all', label: 'الكل' },
+      { key: 'elec', label: 'إلكترونيات' },
+      { key: 'furniture', label: 'أثاث' },
+      { key: 'clothes', label: 'ملابس' },
+      { key: 'other', label: 'أخرى' }
+    ]
+  }
+};
+
+// ─── GATE ────────────────────────────────────────────
+function submitGate() {
+  const phone = document.getElementById('gatePhone').value.trim().replace(/\s/g,'');
+  const err = document.getElementById('gateError');
+  if (!/^(05|06|07)\d{8}$/.test(phone) && !/^\+213\d{9}$/.test(phone)) {
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  visitorPhone = phone;
+  document.getElementById('headerUser').textContent = phone;
+  show('homeScreen');
+  updateStats();
+}
+
+
+
+// ─── NAVIGATION ──────────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() {
+  show('homeScreen');
+  updateStats();
+}
+
+function openCategory(cat) {
+  currentCat = cat;
+  const cfg = cats[cat];
+  document.getElementById('subTitle').textContent = cfg.label;
+  buildSubTabs(cat);
+  show('subScreen');
+}
+
+function buildSubTabs(cat) {
+  const subs = cats[cat].subs;
+  const tabsEl = document.getElementById('subTabs');
+  tabsEl.innerHTML = '';
+  subs.forEach((sub, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'sub-tab' + (i === 0 ? ' active' : '');
+    btn.textContent = sub.label;
+    btn.onclick = () => {
+      document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      currentSub = sub.key;
+      renderListings();
+    };
+    tabsEl.appendChild(btn);
+  });
+  currentSub = subs[0].key;
+  renderListings();
+}
+
+// ─── RENDER LISTINGS ─────────────────────────────────
+function renderListings() {
+  const el = document.getElementById('subContent');
+  let items = listings.filter(l => l.cat === currentCat);
+  if (currentSub && currentSub !== 'all') {
+    items = items.filter(l => l.sub === currentSub);
+  }
+  document.getElementById('subCount').textContent = items.length + ' إعلان';
+
+  if (items.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">🏚️</div><p>لا توجد إعلانات حالياً</p></div>`;
+    return;
+  }
+
+  el.innerHTML = items.map(l => {
+    const badgeCls = `badge-${l.cat}`;
+    const subLabel = getSubLabel(l.cat, l.sub);
+    let tags = `<span class="meta-tag">${subLabel}</span>`;
+    if (l.third) tags += `<span class="meta-tag">${l.third}</span>`;
+    if (l.contract) tags += `<span class="meta-tag">${l.contract}</span>`;
+
+    const adminBtns = isAdmin ? `
+      <div class="admin-actions">
+        <button class="btn-edit" onclick="editListing('${l.id}')">✏️ تعديل</button>
+        <button class="btn-delete" onclick="deleteListing('${l.id}')">🗑️ حذف</button>
+      </div>` : '';
+
+    const phone = l.phone ? `<div class="listing-phone">📞 <a href="tel:${l.phone}">${l.phone}</a></div>` : '';
+    const desc = l.desc ? `<div class="listing-desc">${l.desc}</div>` : '';
+
+    // Comments
+    const comments = (l.comments || []);
+    const commentsHtml = comments.map((c, ci) => `
+      <div class="comment-item">
+        ${isAdmin ? `<button class="comment-del" onclick="deleteComment('${l.id}',${ci})">✕</button>` : ''}
+        <div class="comment-name">💬 ${c.name}</div>
+        <div class="comment-text">${c.text}</div>
+        <div class="comment-time">${c.time}</div>
+      </div>`).join('');
+
+    const commentSection = `
+      <div class="comments-section">
+        <div class="comments-title">💬 التعليقات (${comments.length})</div>
+        ${commentsHtml}
+        <div class="comment-input-row">
+          <input class="comment-input" id="cin-${l.id}" placeholder="اكتب تعليقاً..." type="text" onkeypress="if(event.key==='Enter')addComment('${l.id}')">
+          <button class="comment-send" onclick="addComment('${l.id}')">إرسال</button>
+        </div>
+      </div>`;
+
+    return `
+      <div class="listing-card">
+        <div class="listing-head">
+          <div class="listing-title">${l.title}</div>
+          <span class="listing-badge ${badgeCls}">${cats[l.cat].label}</span>
+        </div>
+        <div class="listing-meta">${tags}</div>
+        <div class="listing-price">${l.price}</div>
+        <div class="listing-location">📍 ${l.location}</div>
+        ${desc}
+        ${phone}
+        ${adminBtns}
+        ${commentSection}
+      </div>`;
+  }).join('');
+}
+
+function getSubLabel(cat, sub) {
+  const s = cats[cat]?.subs.find(x => x.key === sub);
+  return s ? s.label : sub;
+}
+
+// ─── COMMENTS ────────────────────────────────────────
+function addComment(listingId) {
+  const input = document.getElementById('cin-' + listingId);
+  const text = input.value.trim();
+  if (!text) return;
+  const l = listings.find(x => x.id === listingId);
+  if (!l) return;
+  if (!l.comments) l.comments = [];
+  const now = new Date();
+  const time = now.toLocaleDateString('ar-DZ') + ' ' + now.toLocaleTimeString('ar-DZ', {hour:'2-digit',minute:'2-digit'});
+  const name = isAdmin ? '👑 الإدارة' : 'زائر';
+  l.comments.push({ name, text, time });
+  localStorage.setItem('wlst', JSON.stringify(listings));
+  input.value = '';
+  renderListings();
+}
+
+function deleteComment(listingId, idx) {
+  const l = listings.find(x => x.id === listingId);
+  if (!l || !l.comments) return;
+  l.comments.splice(idx, 1);
+  localStorage.setItem('wlst', JSON.stringify(listings));
+  renderListings();
+}
+
+// ─── STATS ───────────────────────────────────────────
+function updateStats() {
+  const total = listings.length;
+  const sell = listings.filter(l => l.cat === 'sell').length;
+  const rent = listings.filter(l => l.cat === 'rent').length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statSell').textContent = sell;
+  document.getElementById('statRent').textContent = rent;
+  ['sell','rent','cars','goods'].forEach(c => {
+    const el = document.getElementById('badge-' + c);
+    if (el) el.textContent = listings.filter(l => l.cat === c).length;
+  });
+}
+
+// ─── LOGO TRIPLE TAP ─────────────────────────────────
+let logoTapCount = 0, logoTapTimer = null;
+function handleLogoTap() {
+  logoTapCount++;
+  clearTimeout(logoTapTimer);
+  logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 600);
+  if (logoTapCount >= 3) {
+    logoTapCount = 0;
+    if (!isAdmin) promptAdmin();
+  }
+}
+
+// ─── ADMIN ───────────────────────────────────────────
+function promptAdmin() {
+  const p = prompt('كلمة السر:');
+  if (p === ADMIN_PASS) {
+    isAdmin = true;
+    document.getElementById('fabBtn').style.display = 'flex';
+    document.getElementById('adminBtn').textContent = '✅ أنت في وضع الإدارة';
+    document.getElementById('adminBtn').style.background = 'rgba(13,148,136,0.1)';
+    document.getElementById('adminBtn').style.color = 'var(--teal)';
+    showToast('مرحباً! أنت الآن في وضع الإدارة');
+    if (document.getElementById('subScreen').classList.contains('active')) renderListings();
+  } else if (p !== null) {
+    showToast('كلمة سر غير صحيحة');
+  }
+}
+
+// ─── MODAL ───────────────────────────────────────────
+function openAddModal() {
+  editingId = null;
+  document.getElementById('modalTitleText').textContent = '➕ إضافة إعلان جديد';
+  document.getElementById('fCategory').value = currentCat;
+  updateSubOptions();
+  clearForm();
+  document.getElementById('addModal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('addModal').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+function clearForm() {
+  ['fTitle','fLocation','fPrice','fPhone','fDesc'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+}
+
+function updateSubOptions() {
+  const cat = document.getElementById('fCategory').value;
+  const subEl = document.getElementById('fSub');
+  subEl.innerHTML = cats[cat].subs.map(s =>
+    `<option value="${s.key}">${s.label}</option>`
+  ).join('');
+  updateThirdOptions();
+}
+
+function updateThirdOptions() {
+  const cat = document.getElementById('fCategory').value;
+  const sub = document.getElementById('fSub').value;
+  const subCfg = cats[cat].subs.find(s => s.key === sub);
+  const thirdRow = document.getElementById('fThirdRow');
+  const contractRow = document.getElementById('fContractRow');
+
+  if (subCfg?.thirds) {
+    document.getElementById('fThirdLabel').textContent = subCfg.thirds.label;
+    document.getElementById('fThird').innerHTML = subCfg.thirds.options.map(o =>
+      `<option value="${o}">${o}</option>`).join('');
+    thirdRow.style.display = 'block';
+  } else {
+    thirdRow.style.display = 'none';
+  }
+
+  contractRow.style.display = subCfg?.hasContract ? 'block' : 'none';
+}
+
+function saveListing() {
+  const cat = document.getElementById('fCategory').value;
+  const sub = document.getElementById('fSub').value;
+  const title = document.getElementById('fTitle').value.trim();
+  const location = document.getElementById('fLocation').value.trim();
+  const price = document.getElementById('fPrice').value.trim();
+  const phone = document.getElementById('fPhone').value.trim();
+  const desc = document.getElementById('fDesc').value.trim();
+
+  if (!title || !location || !price) {
+    showToast('يرجى ملء العنوان والموقع والسعر');
+    return;
+  }
+
+  const subCfg = cats[cat].subs.find(s => s.key === sub);
+  const third = subCfg?.thirds ? document.getElementById('fThird').value : null;
+  const contract = subCfg?.hasContract ? document.getElementById('fContract').value : null;
+
+  if (editingId) {
+    const idx = listings.findIndex(l => l.id === editingId);
+    if (idx > -1) listings[idx] = { ...listings[idx], cat, sub, third, contract, title, location, price, phone, desc };
+    showToast('تم تحديث الإعلان ✓');
+  } else {
+    listings.unshift({ id: Date.now().toString(), cat, sub, third, contract, title, location, price, phone, desc });
+    showToast('تم إضافة الإعلان ✓');
+  }
+
+  localStorage.setItem('wlst', JSON.stringify(listings));
+  closeModal();
+  updateStats();
+  if (document.getElementById('subScreen').classList.contains('active')) renderListings();
+}
+
+function editListing(id) {
+  const l = listings.find(x => x.id === id);
+  if (!l) return;
+  editingId = id;
+  document.getElementById('modalTitleText').textContent = '✏️ تعديل الإعلان';
+  document.getElementById('fCategory').value = l.cat;
+  updateSubOptions();
+  document.getElementById('fSub').value = l.sub;
+  updateThirdOptions();
+  if (l.third) document.getElementById('fThird').value = l.third;
+  if (l.contract) document.getElementById('fContract').value = l.contract;
+  document.getElementById('fTitle').value = l.title;
+  document.getElementById('fLocation').value = l.location;
+  document.getElementById('fPrice').value = l.price;
+  document.getElementById('fPhone').value = l.phone || '';
+  document.getElementById('fDesc').value = l.desc || '';
+  document.getElementById('addModal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function deleteListing(id) {
+  if (!confirm('هل تريد حذف هذا الإعلان؟')) return;
+  listings = listings.filter(l => l.id !== id);
+  localStorage.setItem('wlst', JSON.stringify(listings));
+  renderListings();
+  updateStats();
+  showToast('تم حذف الإعلان');
+}
+
+// ─── TOAST ───────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── CLOSE MODAL ON BACKDROP ─────────────────────────
+document.getElementById('addModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ─── INIT ────────────────────────────────────────────
+updateStats();
+</script>
+</body>
+</html>
